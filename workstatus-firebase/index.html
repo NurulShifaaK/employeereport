@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WorkStatus – Daily Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="logo">W</span> WorkStatus</div>
+    <nav>
+      <a href="#dashboard" class="nav active" data-view="dashboard"><span class="ic">▦</span> Dashboard</a>
+      <a href="#add" class="nav" data-view="add"><span class="ic">✎</span> Add Status</a>
+      <a href="#reports" class="nav" data-view="reports"><span class="ic">☰</span> Reports</a>
+      <a href="#team" class="nav" data-view="team"><span class="ic">☺</span> Team</a>
+    </nav>
+    <div class="side-foot">
+      <div class="small">Logged as</div>
+      <select id="me" class="me-select"><option value="">Choose your name</option></select>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <button class="hamb" id="hamb" aria-label="Menu">☰</button>
+      <div class="top-title" id="topTitle">Dashboard</div>
+      <div class="top-right">
+        <span class="today" id="today"></span>
+        <span class="avatar" id="avatar">?</span>
+      </div>
+    </header>
+
+    <div class="demo-banner" id="demoBanner" hidden>
+      Demo mode — data is saved only in this browser. Add your Firebase keys in <code>js/firebase-config.js</code> to share it with the team.
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <section class="view" id="view-dashboard">
+      <div class="grid-top">
+        <div class="card chart-card">
+          <div class="card-head">
+            <div>
+              <h3>Dashboard</h3>
+              <p class="sub">Work updates per day</p>
+            </div>
+            <div class="tabs" id="rangeTabs">
+              <button data-days="7">WEEKLY</button>
+              <button data-days="30" class="on">MONTHLY</button>
+              <button data-days="365">YEARLY</button>
+            </div>
+          </div>
+          <div class="chart-body">
+            <div class="big-stats">
+              <div><div class="big" id="statTotal">0</div><div class="sub">Total updates</div></div>
+              <div><div class="big" id="statRange">0</div><div class="sub" id="statRangeLbl">Last 30 days</div></div>
+              <button class="btn btn-grad" data-goto="add">+ Add Today's Work</button>
+            </div>
+            <div class="area-wrap"><canvas id="areaChart"></canvas></div>
+          </div>
+          <div class="mini-stats" id="miniStats"></div>
+        </div>
+
+        <div class="card donut-card">
+          <h3>Team Share</h3>
+          <div class="donut-wrap"><canvas id="donutChart"></canvas></div>
+          <div class="donut-legend" id="donutLegend"></div>
+        </div>
+      </div>
+
+      <div class="grid-cards">
+        <div class="gcard g1"><div class="gl">Today's Updates</div><div class="gv" id="gToday">0</div><div class="bars" id="bars1"></div></div>
+        <div class="gcard g2"><div class="gl">This Week</div><div class="gv" id="gWeek">0</div><svg class="wave" viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M0 45 C30 20 50 55 80 35 S130 10 160 30 S190 40 200 25 V60 H0Z" fill="rgba(255,255,255,.35)"/></svg></div>
+        <div class="gcard g3"><div class="gl">Pending Today</div><div class="gv" id="gPending">0</div><div class="gsmall" id="gPendingNames">—</div></div>
+        <div class="gcard g4"><div class="gl">Team Members</div><div class="gv" id="gTeam">0</div><div class="bars" id="bars4"></div></div>
+      </div>
+
+      <div class="grid-bottom">
+        <div class="card">
+          <h3>Recent Activities</h3>
+          <ul class="timeline" id="timeline"></ul>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div><h3>Latest Status</h3><p class="sub">Most recent work updates</p></div>
+            <button class="btn btn-sm btn-grad" data-goto="reports">View all</button>
+          </div>
+          <div class="table-wrap"><table class="tbl" id="latestTable"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADD VIEW -->
+    <section class="view" id="view-add" hidden>
+      <div class="card form-card">
+        <h3 id="formTitle">Add Today's Work</h3>
+        <p class="sub">Fill what you did today. Takes 30 seconds.</p>
+        <form id="form">
+          <div class="frow">
+            <label>Your name
+              <select id="fName" required><option value="">Choose your name</option></select>
+            </label>
+            <label>Date
+              <input type="date" id="fDate" required>
+            </label>
+          </div>
+          <label>What did you work on?
+            <textarea id="fWork" rows="6" required placeholder="e.g. Finished client invoice, called supplier about delivery, updated stock list"></textarea>
+          </label>
+          <div class="factions">
+            <button class="btn btn-grad" type="submit" id="fSave">Save Status</button>
+            <button class="btn btn-ghost" type="button" id="fCancel" hidden>Cancel edit</button>
+            <span class="msg" id="fMsg"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- REPORTS VIEW -->
+    <section class="view" id="view-reports" hidden>
+      <div class="card">
+        <div class="card-head wrap">
+          <div><h3>Work Status Report</h3><p class="sub">Filter, then download for your boss</p></div>
+          <div class="exports">
+            <button class="btn btn-sm btn-green" id="btnXls">⬇ Excel</button>
+            <button class="btn btn-sm btn-grad" id="btnPdf">⬇ PDF</button>
+          </div>
+        </div>
+        <div class="filters">
+          <select id="rName"><option value="">Everyone</option></select>
+          <input type="date" id="rFrom" title="From">
+          <input type="date" id="rTo" title="To">
+          <input type="search" id="rSearch" placeholder="Search…">
+        </div>
+        <div class="table-wrap"><table class="tbl" id="reportTable"></table></div>
+        <div class="pager">
+          <span class="sub" id="pagerInfo"></span>
+          <div class="pages" id="pages"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEAM VIEW -->
+    <section class="view" id="view-team" hidden>
+      <div class="card form-card">
+        <h3>Team Members</h3>
+        <p class="sub">Add the 4 people who send work status. No login needed — just pick your name.</p>
+        <form id="teamForm" class="team-add">
+          <input id="tName" placeholder="Name" maxlength="40" required>
+          <select id="tRole"><option>Employee</option><option>Owner</option></select>
+          <button class="btn btn-grad" type="submit">Add</button>
+        </form>
+        <div class="team-list" id="teamList"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
